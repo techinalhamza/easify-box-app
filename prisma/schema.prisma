@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+model Box {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  slug          String   @unique
+  status        String   @default("draft")
+  productGids   String?  // JSON array of variant GIDs
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  baskets       Basket[]
+  customFields  CustomField[]
+}
+
+model Basket {
+  id            String   @id @default(cuid())
+  boxId         String
+  name          String
+  description   String?
+  imageUrl      String?
+  minSelect     Int      @default(1)
+  maxSelect     Int      @default(5)
+  discountType  String?  // "percentage", "fixed"
+  discountValue Float?
+  price         Float?
+  isFree        Boolean  @default(false)
+  order         Int      @default(1)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  box           Box      @relation(fields: [boxId], references: [id], onDelete: Cascade)
+}
+
+model CustomField {
+  id          String   @id @default(cuid())
+  boxId       String
+  label       String
+  type        String   // text, textarea, date, file
+  required    Boolean  @default(false)
+  options     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  box         Box      @relation(fields: [boxId], references: [id], onDelete: Cascade)
+}
