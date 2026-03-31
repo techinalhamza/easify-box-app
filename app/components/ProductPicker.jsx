@@ -15,7 +15,11 @@ export default function ProductPicker({ selectedIds = [], onChange }) {
             setResults(data.products);
             setLoading(false);
           })
-          .catch(() => setLoading(false));
+          .catch((err) => {
+            console.error("Search error:", err);
+            setResults([]);
+          })
+          .finally(() => setLoading(false));
       } else {
         setResults([]);
       }
@@ -36,13 +40,15 @@ export default function ProductPicker({ selectedIds = [], onChange }) {
 
   return (
     <s-stack direction="block" gap="base">
-      <s-text-field
-        label="Search products"
-        value={searchQuery}
-        onChange={(val) => setSearchQuery(val)}
-        placeholder="Type product name..."
-        autoComplete="off"
-      />
+      <s-section gap="base">
+        <s-text-field
+          label="Search products"
+          value={searchQuery}
+          onChange={(val) => setSearchQuery(val)}
+          placeholder="Type product name..."
+          autoComplete="off"
+        />
+      </s-section>
       {loading && <s-text tone="subdued">Searching...</s-text>}
       {results.length > 0 && (
         <s-box

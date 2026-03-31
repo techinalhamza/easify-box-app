@@ -11,7 +11,7 @@ export const loader = async ({ request }) => {
 export default function BoxesIndex() {
   const { boxes } = useLoaderData();
   return (
-    <s-page title="Boxes">
+    <s-page heading="Boxes">
       <s-button slot="primary-action" variant="primary" href="/app/boxes/new">
         Create new box
       </s-button>
@@ -23,26 +23,40 @@ export default function BoxesIndex() {
           </s-button>
         </s-empty-state>
       ) : (
-        <s-card>
-          <s-grid
-            gridTemplateColumns="@container (inline-size > 400px) 1fr 1fr 1fr, 1fr"
-            gap="base"
-          >
-            {boxes.map((box) => (
-              <s-grid-item key={box.id} url={`/app/boxes/${box.id}/edit`}>
-                <s-text variant="bodyMd" fontWeight="bold">
-                  {box.title}
-                </s-text>
-                <s-text variant="bodySm" tone="subdued">
-                  Status: {box.status}
-                </s-text>
-                <s-button variant="primary" href={`/app/boxes/${box.id}/edit`}>
-                  edit
-                </s-button>
-              </s-grid-item>
-            ))}
-          </s-grid>
-        </s-card>
+        <s-section
+          gridTemplateColumns="@container (inline-size > 400px) 1fr 1fr 1fr, 1fr"
+          gap="base"
+        >
+          <s-table>
+            <s-table-header-row>
+              <s-table-header listSlot="primary">Basket Name</s-table-header>
+              <s-table-header listSlot="inline">Status</s-table-header>
+              <s-table-header listSlot="labeled">Action</s-table-header>
+            </s-table-header-row>
+            <s-table-body>
+              {boxes.map((box) => (
+                <s-table-row>
+                  <s-table-cell>{box.title}</s-table-cell>
+                  <s-table-cell>
+                    <s-badge
+                      tone={box.status == "active" ? "success" : "warning"}
+                    >
+                      {box.status}
+                    </s-badge>
+                  </s-table-cell>
+                  <s-table-cell>
+                    <s-button
+                      variant="primary"
+                      href={`/app/boxes/${box.id}/edit`}
+                    >
+                      edit
+                    </s-button>
+                  </s-table-cell>
+                </s-table-row>
+              ))}
+            </s-table-body>
+          </s-table>
+        </s-section>
       )}
     </s-page>
   );
